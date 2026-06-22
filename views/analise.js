@@ -45,6 +45,12 @@ async function _renderizarAbaAnalise() {
   if (_analiseAba === 'periodo') {
     area.innerHTML = `
       <div class="card" style="margin-bottom:var(--esp-md)">
+        <div style="display:flex;gap:var(--esp-xs);margin-bottom:var(--esp-md);flex-wrap:wrap">
+          <button class="btn btn--ghost btn--sm" onclick="_periodoPreset('mes')">Este mês</button>
+          <button class="btn btn--ghost btn--sm" onclick="_periodoPreset('trimestre')">Últimos 3 meses</button>
+          <button class="btn btn--ghost btn--sm" onclick="_periodoPreset('semestre')">Últimos 6 meses</button>
+          <button class="btn btn--ghost btn--sm" onclick="_periodoPreset('ano')">Este ano</button>
+        </div>
         <div class="form-grupo">
           <label>De</label>
           <input type="date" id="analise-inicio" value="${_analiseInicio}" />
@@ -318,6 +324,35 @@ async function _exportarCSVPeriodo(dataInicio, dataFim) {
 function formatarMoedaCurto(val) {
   if (val >= 1000) return 'R$' + (val / 1000).toFixed(1).replace('.', ',') + 'k';
   return 'R$' + val.toFixed(0);
+}
+
+function _periodoPreset(tipo) {
+  const hoje = new Date();
+  const ano = hoje.getFullYear();
+  const mes = hoje.getMonth() + 1;
+  switch (tipo) {
+    case 'mes':
+      _analiseInicio = `${ano}-${String(mes).padStart(2, '0')}-01`;
+      _analiseFim    = new Date(ano, mes, 0).toISOString().slice(0, 10);
+      break;
+    case 'trimestre': {
+      const d = new Date(ano, hoje.getMonth() - 2, 1);
+      _analiseInicio = d.toISOString().slice(0, 10);
+      _analiseFim    = new Date(ano, mes, 0).toISOString().slice(0, 10);
+      break;
+    }
+    case 'semestre': {
+      const d = new Date(ano, hoje.getMonth() - 5, 1);
+      _analiseInicio = d.toISOString().slice(0, 10);
+      _analiseFim    = new Date(ano, mes, 0).toISOString().slice(0, 10);
+      break;
+    }
+    case 'ano':
+      _analiseInicio = `${ano}-01-01`;
+      _analiseFim    = `${ano}-12-31`;
+      break;
+  }
+  _renderizarAbaAnalise();
 }
 
 async function _abrirCategoriaNoPeriodo(cat, inicio, fim) {
