@@ -19,6 +19,30 @@ const _SECOES_AJUDA = [
     `,
   },
   {
+    id: 'mensagem',
+    icone: '⚡',
+    titulo: 'Lançar por mensagem, WhatsApp e importação',
+    conteudo: `
+      <h4 class="ajuda-subtitulo">Por mensagem (no app)</h4>
+      <p>Em <strong>Lançamentos › ⚡ Por mensagem</strong> (ou no topo do formulário do <strong>+</strong>), escreva como num WhatsApp, uma despesa por linha:</p>
+      <ul class="ajuda-lista">
+        <li><code>mercado 150</code> · <code>uber 32,50 pix</code></li>
+        <li><code>tênis 600 em 3x</code> — gera as 3 parcelas nos meses seguintes</li>
+        <li><code>ontem padaria 18,90</code> · <code>12/11 farmácia 45</code> · <code>dia 5 posto 200</code></li>
+        <li><code>jantar 230 #lazer/bares</code> — força categoria/subcategoria</li>
+        <li><code>recebi freela 2000 #renda extra</code> ou <code>+ venda bike 900</code> — receita</li>
+      </ul>
+      <p>Sem <code>#categoria</code>, o app sugere pelo histórico. Você confere tudo antes de salvar.</p>
+
+      <h4 class="ajuda-subtitulo">Pelo WhatsApp</h4>
+      <p>Mande a mesma mensagem para o número do bot: ele lança e responde com o resumo. Comandos: <strong>resumo</strong>, <strong>desfazer</strong> (até 10 min), <strong>ajuda</strong>. Lançamentos sem categoria chegam com ⚠️ e aparecem em <em>A revisar</em>.</p>
+      <div class="ajuda-dica">💡 No Android, com o app instalado, você também pode <strong>compartilhar</strong> qualquer mensagem do WhatsApp para “Finanças” — ela abre direto na tela de revisão.</div>
+
+      <h4 class="ajuda-subtitulo">Importar arquivo</h4>
+      <p>Em <strong>Lançamentos › 📥 Importar</strong>, envie o <strong>CSV</strong> ou <strong>OFX</strong> exportado do banco/cartão, ou uma planilha salva como CSV com colunas <code>data;descricao;valor</code> (opcionais: <code>categoria;subcategoria;meio;parcelas</code>). O app desmarca automaticamente possíveis duplicatas, pagamentos de fatura e parcelas 2/N de compras já lançadas.</p>
+    `,
+  },
+  {
     id: 'conceitos',
     icone: '💡',
     titulo: 'Conceitos importantes',

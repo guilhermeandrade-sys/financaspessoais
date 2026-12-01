@@ -62,4 +62,5 @@ function inicializarApp() {
 
   verificarRecorrenciasPendentes();
   navegarPara('home');
+  verificarTextoCompartilhado();
 }

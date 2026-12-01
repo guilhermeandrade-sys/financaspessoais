@@ -229,6 +229,18 @@ O app gera N lançamentos automaticamente:
 - Toque em um lançamento abre o bottom sheet de edição (editar campos, excluir parcela ou grupo de parcelas)
 - **Modo "A revisar":** lançamentos com `categoria = ''` (vazia) são considerados *não classificados*. Um banner ⚠️ no topo mostra a contagem total (todos os meses) e abre uma lista global desses lançamentos para reclassificar. Convenção: lançamentos importados sem regra de categoria recebem descrição com prefixo `⚠️` e categoria vazia. Controlado por `modoRevisar` em `views/lancamentos.js`; resetado ao trocar de aba no router. Funções `buscarLancamentosNaoClassificados()` e `contarNaoClassificados()` em `db.js`.
 
+### Lançamento por mensagem (app e WhatsApp)
+- Interpretador único em `supabase/functions/_shared/parser-mensagem.js` (script sem DOM; expõe `globalThis.ParserMensagem`). O app o carrega via `<script>`; a Edge Function via `import`. **Nunca duplicar a lógica de parsing.**
+- Sintaxe por linha: descrição + valor (último número; aceita `1.234,56`), parcelas (`3x`, `em 10x`, `6 vezes` — valor = total da compra), meio (`pix`, `débito`→pix, `dinheiro`→outro, padrão `cartao`), data (`ontem`, `anteontem`, `dd/mm[/aaaa]`, `dia N`; padrão hoje em America/Sao_Paulo), categoria explícita `#categoria[/subcategoria]`, receita com `+` inicial ou `recebi`.
+- No app: Lançamentos › "⚡ Por mensagem" (também no topo do formulário do FAB) → tela de revisão em lote → grava.
+- WhatsApp: Edge Function `whatsapp-lancamento` (Meta WhatsApp Cloud API), deploy com `--no-verify-jwt`; valida assinatura `X-Hub-Signature-256` (obrigatório `WHATSAPP_APP_SECRET`) e só aceita números em `WHATSAPP_NUMEROS_AUTORIZADOS`. Categoria ausente → sugestão pelo histórico (último lançamento classificado com a mesma palavra); se nada, categoria vazia + prefixo `⚠️` (cai em "A revisar"). Marca `observacao = 'via WhatsApp'`. Comandos: `resumo`, `desfazer` (apaga o último lote enviado via WhatsApp, até 10 min), `ajuda`. Usa service role (só no servidor).
+
+### Importação de arquivos
+- Lançamentos › "📥 Importar": CSV (delimitador detectado; colunas por cabeçalho: data, descrição, valor + opcionais categoria, subcategoria, meio, parcelas) ou OFX. Encoding UTF-8 com fallback Windows-1252.
+- Fatura de cartão detectada (>70% valores positivos e sem coluna categoria, ou OFX de cartão): positivos = despesa; créditos (pagamento/estorno) vêm desmarcados.
+- Revisão em lote (`abrirRevisaoLote` em `js/importacao.js`): sugestão de categoria (`buscarSugestao`), desmarca possíveis duplicatas (mesmo valor, ±2 dias) e parcelas `N/M` com N>1 (já geradas pela compra original). Itens sem categoria gravam com categoria vazia e prefixo `⚠️`. Gravação em lotes de 200; após falha parcial, retoma só o restante.
+- Parcelamento centralizado em `gerarParcelas()` (`js/lancamentos.js`).
+
 ### Projeção de meses futuros
 - Lista dos **próximos 6 meses**, cruzando o ano quando necessário
 - Por mês: comprometido (parcelas futuras já lançadas + recorrências ativas) vs. livre (orçamento − comprometido)
@@ -239,6 +251,7 @@ O app gera N lançamentos automaticamente:
 - Gasto total por categoria com comparação ao orçado
 - Filtro por tipo (Fixo / Variável Essencial / Variável NE / Provisão)
 - Lista de lançamentos do período com busca por descrição
+- Barra segmentada "Composição dos gastos por tipo" (Fixo / Variável Essencial / Variável NE / Variável / Provisão) acima das barras por categoria; cores categóricas em `--serie-1..5` (variantes dark/light validadas para daltonismo)
 - Botão "⬇ Exportar CSV" na aba "Por período" — gera e faz download client-side (Blob API) dos lançamentos do período selecionado; BOM UTF-8 para compatibilidade com Excel
 
 ### Patrimônio
@@ -259,9 +272,9 @@ O app gera N lançamentos automaticamente:
 - **Tab bar inferior:** Home | Lançamentos | Análise | Patrimônio | Projeção | Orçamento
 - **FAB (botão flutuante):** presente em todas as telas, abre formulário de lançamento
 - **Formulário de lançamento:** bottom sheet deslizável no mobile
-- **Botão ?:** fixo no canto superior direito (à esquerda do botão de tema); abre overlay de ajuda com 9 seções accordion (manual de uso completo)
+- **Botão ?:** fixo no canto superior direito (à esquerda do botão de tema); abre overlay de ajuda com 10 seções accordion (manual de uso completo)
 - **Overlay de ajuda:** full-screen no mobile (bottom sheet animado), modal centralizado no desktop; fecha com ESC ou botão ✕
-- **PWA:** `manifest.json` + service worker (cache `financas-v14`) + ícones em `icons/icon-192.png` e `icons/icon-512.png` — permite instalação na home screen sem App Store
+- **PWA:** `manifest.json` + service worker (cache `financas-v15`) + `share_target` (texto compartilhado de outro app, ex: WhatsApp no Android, abre o fluxo "Por mensagem" via `?texto=`) + ícones em `icons/icon-192.png` e `icons/icon-512.png` — permite instalação na home screen sem App Store
 - Dois usuários autenticados — cada lançamento registra `usuario_id`
 
 ---
@@ -272,7 +285,7 @@ O app gera N lançamentos automaticamente:
 /
 ├── index.html              # shell da aplicação (SPA)
 ├── manifest.json           # PWA manifest
-├── sw.js                   # service worker (cache financas-v14)
+├── sw.js                   # service worker (cache financas-v15)
 ├── icons/
 │   ├── icon-192.png        # ícone PWA 192×192
 │   └── icon-512.png        # ícone PWA 512×512
@@ -287,6 +300,8 @@ O app gera N lançamentos automaticamente:
 │   ├── recorrencias.js     # lógica de recorrências e fila de confirmação
 │   ├── orcamento.js        # lógica de orçamento e projeção
 │   ├── patrimonio.js       # lógica de patrimônio e projetos
+│   ├── importacao.js       # importação CSV/OFX + tela de revisão em lote (compartilhada)
+│   ├── mensagem.js         # lançamento por mensagem de texto + share target
 │   └── ui.js               # componentes e utilitários de interface
 └── views/
     ├── home.js             # view Home
@@ -295,7 +310,14 @@ O app gera N lançamentos automaticamente:
     ├── patrimonio.js       # view patrimônio e projetos
     ├── projecao.js         # view projeção dos próximos 6 meses
     ├── orcamento-config.js # view configuração de orçamento, recorrências e categorias
-    └── ajuda.js            # overlay de ajuda (manual de uso, 9 seções accordion)
+    └── ajuda.js            # overlay de ajuda (manual de uso, 10 seções accordion)
+supabase/
+└── functions/
+    ├── _shared/
+    │   └── parser-mensagem.js   # interpretador de mensagens — fonte ÚNICA (app + Edge Function)
+    └── whatsapp-lancamento/
+        ├── index.ts             # webhook WhatsApp Cloud API → fp_lancamentos
+        └── README.md            # passo a passo de configuração
 ```
 
 ---

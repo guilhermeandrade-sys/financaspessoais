@@ -150,6 +150,7 @@ async function _renderizarPeriodo(dataInicio, dataFim) {
         <div class="negativo negrito card__valor">${formatarMoeda(totalDespesa)}</div>
       </div>
     </div>
+    ${_htmlComposicaoPorTipo(lancamentos, totalDespesa)}
     <div class="card">${linhas || '<p class="texto-secundario centralizado">Sem despesas no período.</p>'}</div>
     ${lancamentos.length ? `
     <div style="text-align:right;margin-top:var(--esp-sm)">
@@ -158,6 +159,43 @@ async function _renderizarPeriodo(dataInicio, dataFim) {
         onclick="_exportarCSVPeriodo(this.dataset.inicio,this.dataset.fim)">⬇ Exportar CSV</button>
     </div>` : ''}
   `;
+}
+
+// Barra segmentada: como a despesa do período se divide entre os tipos de gasto
+const _TIPOS_COMPOSICAO = [
+  { tipo: 'Fixo',               cor: 'var(--serie-1)', escuro: false },
+  { tipo: 'Variável Essencial', cor: 'var(--serie-2)', escuro: true },
+  { tipo: 'Variável NE',        cor: 'var(--serie-3)', escuro: true },
+  { tipo: 'Variável',           cor: 'var(--serie-4)', escuro: true },
+  { tipo: 'Provisão',           cor: 'var(--serie-5)', escuro: true },
+];
+
+function _htmlComposicaoPorTipo(lancamentos, totalDespesa) {
+  if (totalDespesa <= 0) return '';
+  const porTipo = {};
+  for (const l of lancamentos) {
+    if (l.valor >= 0) continue;
+    const tipo = TIPO_POR_CATEGORIA[l.categoria] || 'Variável'; // sem categoria conta como Variável
+    porTipo[tipo] = (porTipo[tipo] || 0) + Math.abs(l.valor);
+  }
+  const partes = _TIPOS_COMPOSICAO.filter((t) => porTipo[t.tipo] > 0);
+  const blocos = partes.map((t) => {
+    const val = porTipo[t.tipo];
+    const pct = (val / totalDespesa) * 100;
+    const rotulo = pct >= 9 ? `${Math.round(pct)}%` : '';
+    const dica = `${t.tipo}: ${formatarMoeda(val)} (${pct.toFixed(1).replace('.', ',')}%)`;
+    return `<div class="segmentado__bloco${t.escuro ? ' segmentado__bloco--escuro' : ''}"
+      style="flex:${val} 1 0;background:${t.cor}" title="${dica}" aria-label="${dica}" role="img">${rotulo}</div>`;
+  }).join('');
+  const legenda = partes.map((t) => `
+    <span class="segmentado__legenda-item"><span class="segmentado__cor" style="background:${t.cor}"></span>${t.tipo} · ${formatarMoeda(porTipo[t.tipo])}</span>
+  `).join('');
+  return `
+    <div class="card" style="margin-bottom:var(--esp-md)">
+      <div class="card__titulo">Composição dos gastos por tipo</div>
+      <div class="segmentado">${blocos}</div>
+      <div class="segmentado__legenda">${legenda}</div>
+    </div>`;
 }
 
 async function _renderizarEvolucao(area) {

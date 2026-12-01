@@ -185,6 +185,11 @@ function htmlFormLancamento(lancamento = {}) {
     <h2 style="margin-bottom:var(--esp-md);font-size:var(--tam-lg)">
       ${lancamento.id ? 'Editar Lançamento' : 'Novo Lançamento'}
     </h2>
+    ${lancamento.id ? '' : `
+    <div class="atalhos-lancamento">
+      <button type="button" class="btn btn--ghost btn--sm" onclick="abrirLancamentoPorMensagem()">⚡ Por mensagem</button>
+      <button type="button" class="btn btn--ghost btn--sm" onclick="abrirImportacao()">📥 Importar arquivo</button>
+    </div>`}
     <form id="form-lancamento">
       <div class="form-grupo">
         <label>Descrição</label>

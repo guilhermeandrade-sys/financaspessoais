@@ -1393,3 +1393,100 @@ html, body {
     padding: var(--esp-xl) calc(var(--esp-xl) * 2);
   }
 }
+
+/* ===== LANÇAMENTO POR MENSAGEM / IMPORTAÇÃO ===== */
+.atalhos-lancamento {
+  display: flex;
+  gap: var(--esp-sm);
+  margin-bottom: var(--esp-md);
+  flex-wrap: wrap;
+}
+
+.importacao-ajuda {
+  font-size: var(--tam-sm);
+  color: var(--cor-texto-secundario);
+  margin-bottom: var(--esp-md);
+}
+.importacao-ajuda summary { cursor: pointer; color: var(--cor-primaria); margin-bottom: var(--esp-xs); }
+.importacao-ajuda ul { padding-left: var(--esp-lg); display: grid; gap: 2px; }
+.importacao-ajuda pre {
+  background: var(--cor-superficie-2);
+  border-radius: var(--raio-sm);
+  padding: var(--esp-sm);
+  overflow-x: auto;
+  font-size: var(--tam-xs);
+  margin: var(--esp-xs) 0;
+}
+
+.lote-lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-sm);
+  margin: var(--esp-md) 0;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.lote-item {
+  background: var(--cor-superficie-2);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  padding: var(--esp-sm);
+  display: grid;
+  gap: var(--esp-xs);
+}
+.lote-item--off { opacity: 0.5; }
+.lote-item__topo { display: flex; align-items: center; gap: var(--esp-sm); }
+.lote-item__check input { width: 18px; height: 18px; }
+.lote-item__desc { flex: 1; min-width: 0; }
+.lote-item__valor { font-weight: 600; white-space: nowrap; font-size: var(--tam-sm); }
+.lote-item__meta { display: flex; gap: var(--esp-xs); align-items: center; flex-wrap: wrap; }
+.lote-item__parc { font-size: var(--tam-xs); color: var(--cor-texto-secundario); }
+.lote-item__aviso { font-size: var(--tam-xs); color: var(--cor-alerta); }
+.lote-item input,
+.lote-item select {
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-sm);
+  padding: 6px var(--esp-sm);
+  font-size: var(--tam-sm);
+  font-family: var(--fonte-base);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.lote-item__cat { width: 100%; }
+.lote-rodape {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--esp-md);
+  font-size: var(--tam-sm);
+}
+.lote-rodape .btn { width: auto; }
+
+/* ===== BARRA SEGMENTADA (composição dos gastos por tipo) ===== */
+:root {
+  --serie-1: #338ced; --serie-2: #e76624; --serie-3: #00a888; --serie-4: #d28e05; --serie-5: #e24d8b;
+}
+body.light-mode {
+  --serie-1: #257de0; --serie-2: #f47230; --serie-3: #00b894; --serie-4: #f2a600; --serie-5: #ee7fac;
+}
+.segmentado { display: flex; gap: 2px; height: 28px; margin: var(--esp-sm) 0; }
+.segmentado__bloco {
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  padding-left: 6px;
+  font-size: var(--tam-xs);
+  font-weight: 600;
+  color: #fff;
+  overflow: hidden;
+  white-space: nowrap;
+  min-width: 2px;
+}
+.segmentado__bloco--escuro { color: #1a1a1a; }
+.segmentado__legenda { display: flex; flex-wrap: wrap; gap: var(--esp-xs) var(--esp-md); font-size: var(--tam-xs); color: var(--cor-texto-secundario); }
+.segmentado__legenda-item { display: flex; align-items: center; gap: 6px; }
+.segmentado__cor { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.atalhos-lancamento .btn { width: auto; flex: 1; }

@@ -1,4 +1,4 @@
-const CACHE_NOME = 'financas-v14';
+const CACHE_NOME = 'financas-v15';
 const ARQUIVOS_CACHE = [
   '/financaspessoais/',
   '/financaspessoais/index.html',
@@ -11,6 +11,9 @@ const ARQUIVOS_CACHE = [
   '/financaspessoais/js/recorrencias.js',
   '/financaspessoais/js/orcamento.js',
   '/financaspessoais/js/patrimonio.js',
+  '/financaspessoais/supabase/functions/_shared/parser-mensagem.js',
+  '/financaspessoais/js/importacao.js',
+  '/financaspessoais/js/mensagem.js',
   '/financaspessoais/views/home.js',
   '/financaspessoais/views/lancamentos.js',
   '/financaspessoais/views/analise.js',
@@ -42,6 +45,6 @@ self.addEventListener('fetch', (evento) => {
   if (evento.request.url.includes('supabase.co')) return;
 
   evento.respondWith(
-    caches.match(evento.request).then((resposta) => resposta || fetch(evento.request))
+    caches.match(evento.request, { ignoreSearch: evento.request.mode === 'navigate' }).then((resposta) => resposta || fetch(evento.request))
   );
 });

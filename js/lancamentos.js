@@ -49,15 +49,14 @@ async function salvarLancamento(dados) {
   return data;
 }
 
-async function salvarLancamentoParcelado(base, totalParcelas) {
+// Gera os N lançamentos de uma compra parcelada (regra no CLAUDE.md: última parcela absorve centavos)
+function gerarParcelas(base, totalParcelas) {
   const grupoParcelas = gerarUUID();
   const valorParcela = Math.round((base.valor / totalParcelas) * 100) / 100;
   const lancamentos = [];
 
   for (let i = 1; i <= totalParcelas; i++) {
-    const dataEvento = adicionarMeses(base.data_evento, i - 1);
     const isUltima = i === totalParcelas;
-    // última parcela absorve diferença de centavos
     const valor = isUltima
       ? parseFloat((base.valor - valorParcela * (totalParcelas - 1)).toFixed(2))
       : valorParcela;
@@ -65,14 +64,18 @@ async function salvarLancamentoParcelado(base, totalParcelas) {
     lancamentos.push({
       ...base,
       valor,
-      data_evento: dataEvento,
+      data_evento: adicionarMeses(base.data_evento, i - 1),
       descricao: `${base.descricao} ${i}/${totalParcelas}`,
       parcela_atual: i,
       parcela_total: totalParcelas,
       grupo_parcelas: grupoParcelas,
     });
   }
+  return lancamentos;
+}
 
+async function salvarLancamentoParcelado(base, totalParcelas) {
+  const lancamentos = gerarParcelas(base, totalParcelas);
   const { error } = await inserirLancamentosEmLote(lancamentos);
   if (error) {
     mostrarToast('Erro ao salvar parcelas.', 'erro');

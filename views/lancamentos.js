@@ -88,6 +88,11 @@ async function renderizarLancamentos() {
       </nav>
     </div>
 
+    <div class="atalhos-lancamento">
+      <button class="btn btn--ghost btn--sm" onclick="abrirLancamentoPorMensagem()">⚡ Por mensagem</button>
+      <button class="btn btn--ghost btn--sm" onclick="abrirImportacao()">📥 Importar</button>
+    </div>
+
     ${(todos && todos.length > 0) ? `
     <div class="cards-saldo-grid" style="margin-bottom:var(--esp-md)">
       <div class="card" style="text-align:center">
